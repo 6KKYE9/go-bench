@@ -102,15 +102,17 @@ func TestRunnerDiscardsOutputByDefault(t *testing.T) {
 
 func TestRunnerShowsOutputWhenAsked(t *testing.T) {
 	var buf bytes.Buffer
-	cmd := "cmd.exe /c echo 看得见我"
+	// 用纯 ASCII 文本：中文 Windows 的 cmd.exe 默认按 GBK 输出，
+	// 直接拿中文去比对会因编码不同而误报失败。
+	cmd := "cmd.exe /c echo visible-output"
 	if runtime.GOOS != "windows" {
-		cmd = "echo 看得见我"
+		cmd = "echo visible-output"
 	}
 	r := &Runner{Command: cmd, Runs: 1, Warmup: 0, ShowOutput: true, Out: &buf}
 	if _, err := r.Run(); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(buf.String(), "看得见我") {
+	if !strings.Contains(buf.String(), "visible-output") {
 		t.Errorf("-show 时应该显示输出，实际: %s", buf.String())
 	}
 }
